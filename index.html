@@ -1175,7 +1175,7 @@ button { cursor: pointer; }
         <div class="side-foot-row">
           <span>农历 · 法定节假日 · 调休</span>
           <span id="dataScopeText">本地存储</span>
-          <span class="app-version" title="页面版本">v2026.12.29c178</span>
+          <span class="app-version" title="页面版本">v2026.12.29c179</span>
         </div>
         <div class="signature">Designed and produced by Sootheray</div>
       </div>
@@ -11695,8 +11695,10 @@ button { cursor: pointer; }
   // 因此取"标题已滚过参考线"的最后一个月份，红框显示的就是该格子块对应的月份。
   function updateFocus() {
     const sc = el.calendarScroll;
-    // 参考线放在吸顶表头下沿附近：标题越过它之后，视口顶部就属于那个月的格子块
-    const line = sc.scrollTop + 24;
+    // c179：参考线由 24px 下移到 72px —— 原阈值下，下一月块的标题行（"2027 年 1 月"）已滚到视口顶部、
+    // 首行日期可见时，块顶还在参考线下方几十像素，focus/月度概览/侧栏工时标准仍停留在上一月（用户截图复现）。
+    // 下移后：新月份标题进入视口顶部 72px 内即切换，侧栏工时标准（2027-01 起浮动、白/夜 11h）随滚动自动跟随。
+    const line = sc.scrollTop + 72;
     const months = $$('.month');
     if (!months.length) return;
     let best = months[0];
