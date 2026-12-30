@@ -1175,7 +1175,7 @@ button { cursor: pointer; }
         <div class="side-foot-row">
           <span>农历 · 法定节假日 · 调休</span>
           <span id="dataScopeText">本地存储</span>
-          <span class="app-version" title="页面版本">v2026.12.29c179</span>
+          <span class="app-version" title="页面版本">v2026.12.30c180</span>
         </div>
         <div class="signature">Designed and produced by Sootheray</div>
       </div>
@@ -10169,6 +10169,8 @@ button { cursor: pointer; }
       options: { lunar: true, holiday: true, jieqi: true, weather: true, weatherCity: DEFAULT_CITY, standardMode: 'fixed', fixedHours: 165, dailyHours: 8, dayHours: 12, nightHours: 12, nightStartHour: 20, nightEndHour: 8 },
       // c178：新口径工时参数独立存档，老用户升级后自动获得默认浮动+11h，不受旧存档影响
       optionsNew: { standardMode: 'floating', fixedHours: 165, dailyHours: 8, dayHours: 11, nightHours: 11, nightStartHour: 20, nightEndHour: 8 },
+      // c180：工时口径迁移版本标记（2 = 已完成旧存档 standardMode 迁移）
+      workHoursProfileRev: 2,
       customHolidays: [],
       notes: {},
       longdayForce: {}   // c91：手动“仅改本日”设长白班的日期；节假日也强制出勤（显示长白班并计工时）
@@ -10184,6 +10186,11 @@ button { cursor: pointer; }
       const options = Object.assign({}, base.options, saved.options || {});
       // 旧版本误设的固定月标准工时默认值 174h，自动纠正为 165h
       if (Number(options.fixedHours) === 174) options.fixedHours = 165;
+      // c180：旧版（2026-12-06 ~ 12-11）默认就是浮动月标准，旧存档沿用该默认值会导致
+      // 2026-12 及之前月份在 c178/c179 下显示为浮动。一次性迁移：无 workHoursProfileRev 的旧存档，
+      // 旧口径（≤2026-12）统一回到默认固定月标准（其余参数如白/夜时长、固定工时保持不变）；
+      // 迁移标记随存档持久化，之后用户在设置里手动切回浮动仍照常生效。
+      if (saved.workHoursProfileRev !== 2) options.standardMode = 'fixed';
       // 本程序只预报南京：老用户状态里若存着其它城市（或缺失），一律纠正为南京。
       options.weatherCity = '南京';
       // c178：新口径独立存档；老存档缺失时自动继承 2027 起默认（浮动 + 白/夜各 11h）
@@ -10201,6 +10208,7 @@ button { cursor: pointer; }
         rotation: Object.assign({}, base.rotation, saved.rotation || {}),
         options: options,
         optionsNew: optionsNew,
+        workHoursProfileRev: 2,
         customHolidays: Array.isArray(saved.customHolidays) ? saved.customHolidays : [],
         notes: cleanNotes(saved.notes),
         longdayForce: saved.longdayForce && typeof saved.longdayForce === 'object' ? saved.longdayForce : {}
@@ -12692,11 +12700,16 @@ button { cursor: pointer; }
           const options = Object.assign({}, base.options, o.options || {});
           // 与 loadState 保持一致：旧备份中误存的 174h 也纠正为 165h
           if (Number(options.fixedHours) === 174) options.fixedHours = 165;
+          // c180：与 loadState 一致，无 workHoursProfileRev 的旧备份迁移旧口径为固定月标准
+          if (o.workHoursProfileRev !== 2) options.standardMode = 'fixed';
+          const optionsNew = Object.assign({}, base.optionsNew, o.optionsNew || {});
           state = {
             shifts: o.shifts && typeof o.shifts === 'object' ? o.shifts : base.shifts,
             colors: Object.assign({}, base.colors, o.colors || {}),
             rotation: Object.assign({}, base.rotation, o.rotation || {}),
             options: options,
+            optionsNew: optionsNew,
+            workHoursProfileRev: 2,
             customHolidays: Array.isArray(o.customHolidays) ? o.customHolidays : [],
             notes: cleanNotes(o.notes),
             longdayForce: o.longdayForce && typeof o.longdayForce === 'object' ? o.longdayForce : {}
