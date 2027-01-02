@@ -766,6 +766,19 @@ button { cursor: pointer; }
 .popover-item:hover { background: rgba(236,241,248,.86); border-color: var(--accent); }
 .popover-item .dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
 .popover-item.clear { justify-content: center; color: var(--muted); margin-top: 0; font-size: 11px; padding: 6px; box-shadow: 0 2px 6px rgba(28,43,67,.1), 0 1px 2px rgba(28,43,67,.06); }
+/* s27：清除排班下拉菜单（向上展开，样式复用重排菜单） */
+.clear-wrap { position: relative; min-width: 0; }
+.clear-toggle { width: 100%; gap: 4px; }
+.clear-toggle[aria-expanded="true"] .reindex-caret { transform: rotate(180deg); }
+.reindex-menu.clear-menu {
+  top: auto; bottom: calc(100% + 4px); left: auto; right: 0;
+  width: 226px; max-width: calc(100vw - 44px);
+  background: rgba(248,250,253,.96);
+  box-shadow: 0 -8px 24px rgba(20,34,55,.22), 0 2px 8px rgba(20,34,55,.12), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.clear-option { color: var(--red); }
+.clear-option:hover { background: rgba(255,244,243,.86); border-color: rgba(191,83,80,.28); }
+.clear-option span { color: var(--faint); }
 .popover-modes { display: flex; gap: 4px; padding: 0 2px 6px; border-bottom: 1px solid rgba(255,255,255,.6); margin-bottom: 5px; }
 .popover-mode { flex: 1; padding: 6px 3px; font-size: 11px; border: 1px solid rgba(255,255,255,.46); background: rgba(250,251,255,.2); color: var(--muted); border-radius: 6px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(28,43,67,.13), 0 1px 2px rgba(28,43,67,.08); }
 .popover-mode:hover { background: rgba(255,255,255,.58); }
@@ -1103,6 +1116,292 @@ button { cursor: pointer; }
   .wx-label.wx-label-combined { font-size: 6.5px; letter-spacing: -0.7px; }
 }
 
+
+/* ============================================================
+   s2 柔光侧栏（基于 c180，仅改左侧边栏）
+   主日历、顶栏、设置弹窗、日期气泡保持 c180 原样；
+   侧栏部分借鉴 s1 柔光风格：雾蓝灰底、浮起卡片、大号日期、胶囊控件、少量暖橙点缀
+   注意：所有规则限定在 .sidebar 内，避免影响主页面与弹窗
+   ============================================================ */
+.sidebar {
+  padding: 24px 20px 18px;
+  gap: 18px;
+  /* 透明度与 c180 老版对齐：同款半透明玻璃底 + 毛玻璃 */
+  background: linear-gradient(180deg, rgba(248,250,253,.66) 0%, rgba(239,243,249,.60) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-right: 1px solid rgba(255, 255, 255, .72);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .45), 6px 0 22px rgba(120, 136, 154, .10);
+}
+.sidebar::-webkit-scrollbar { width: 0; height: 0; }
+
+/* 品牌区：保留深蓝标识，仅改柔光圆角 */
+.sidebar .brand { padding: 2px 4px; gap: 12px; }
+.sidebar .brand-mark {
+  width: 42px; height: 42px; border-radius: 11px; /* s11：对齐 c180 品牌标识 11px */
+  background: linear-gradient(145deg, #3d6089, #274568);
+  color: #fff;
+  box-shadow: 5px 6px 14px rgba(120, 138, 158, .35), -3px -3px 9px rgba(255, 255, 255, .82), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.sidebar .brand-text strong { font-size: 18px; letter-spacing: 3px; font-weight: 600; color: #2b3138; }
+.sidebar .brand-text span { font-size: 9px; letter-spacing: 2px; color: #95a1ae; }
+
+/* 今日卡：柔光浮起 + 大号日期数字 */
+.sidebar .today-card {
+  padding: 18px 16px 16px;
+  border-radius: 16px; /* s10：对齐 c180 今日卡 16px */
+  background: linear-gradient(155deg, #f7f9fb 0%, #e9eef2 100%);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 9px 11px 24px rgba(150, 164, 180, .34), -7px -7px 18px rgba(255, 255, 255, .82);
+}
+.sidebar .today-head { align-items: flex-start; gap: 8px; }
+.sidebar .today-date { display: flex; align-items: center; gap: 12px; white-space: normal; letter-spacing: 0; }
+.sidebar .today-daynum {
+  font-size: 58px; line-height: .86; font-weight: 300; letter-spacing: -2.5px;
+  color: #262c33; font-variant-numeric: tabular-nums;
+}
+.sidebar .today-dateinfo { display: flex; flex-direction: column; gap: 4px; padding-top: 5px; }
+.sidebar .today-dateinfo b { font-size: 14.5px; font-weight: 600; color: #333a41; letter-spacing: .3px; }
+.sidebar .today-dateinfo small { font-size: 10.5px; color: #96a1ad; font-weight: 400; letter-spacing: .5px; margin-left: 0; }
+.sidebar .today-wx-icon { width: 56px; height: 56px; transform: translateY(-1px); }
+.sidebar .today-wx-icon .wx-icon { width: 56px; height: 56px; }
+.sidebar .today-subrow { margin-top: 4px; align-items: flex-end; }
+.sidebar .today-meta { color: #8a95a1; }
+.sidebar .today-wx-temp { color: #333a41; }
+.sidebar .today-wx-label { color: #8a95a1; text-shadow: none; }
+
+/* s25：黄历板块字体与色块完全对齐老版 c180（去掉柔和化覆盖，干支字色、生肖标签、宜/忌色块、宜忌文字与容器底色/边框/阴影均同老版） */
+.sidebar .today-almanac {
+  margin: 10px -6px 0; padding: 9px 10px; border-radius: 9px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(28, 43, 67, .08);
+}
+.sidebar .alma-gz { color: var(--text); }
+.sidebar .alma-zodiac { background: rgba(181, 130, 45, .1); color: var(--amber); border-radius: 5px; padding: 1px 6px; }
+.sidebar .alma-tag.yi { background: var(--green); }
+.sidebar .alma-tag.ji { background: var(--red); }
+.sidebar .alma-items { color: var(--muted); }
+.sidebar .alma-none, .sidebar .alma-more { color: var(--faint); }
+
+/* 今日班次：柔光小卡（保留内联班次色底） */
+.sidebar .today-shift {
+  margin: 12px -6px 0; padding: 12px 13px; border-radius: 10px; /* s10：对齐 c180 今日班次 10px；s26：左右 -6px 与上方黄历板块同宽 */
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 4px 5px 12px rgba(150, 164, 180, .22), -3px -3px 9px rgba(255, 255, 255, .72);
+}
+.sidebar .today-shift .label { color: #8a95a1; }
+.sidebar .today-shift .value { font-size: 17px; }
+.sidebar .today-shift .ts-time { color: #4b535b; }
+.sidebar .today-shift .ts-time span { color: #9aa5b1; }
+.sidebar .today-shift .ts-sun { border-top-color: rgba(154, 168, 184, .38); }
+.sidebar .today-shift .ts-sun > span { color: #8a95a1; }
+.sidebar .today-shift .ts-sun .sunrise b { color: #b5822d; }
+.sidebar .today-shift .ts-sun .sunset b { color: var(--accent); }
+
+/* 侧栏分区卡片（动作区不套外卡，避免层次过重） */
+.sidebar > .side-section {
+  padding: 14px 14px 15px;
+  border-radius: 16px; /* s10：对齐 c180 卡片圆角量级 16px（老版无外卡） */
+  background: linear-gradient(150deg, #f4f7f9 0%, #e6ebef 100%);
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 7px 9px 20px rgba(150, 164, 180, .28), -6px -6px 16px rgba(255, 255, 255, .80);
+}
+.sidebar > .side-section.side-actions {
+  padding: 0; border: none; border-radius: 0; background: transparent; box-shadow: none;
+  gap: 10px;
+}
+.sidebar .section-title span { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: #8793a0; }
+.sidebar .section-title small { font-size: 10px; color: #a1acb8; }
+
+/* 月度概览 / 工时标准：内凹柔光块 */
+.sidebar .stat-item {
+  padding: 11px 12px; border-radius: 11px; /* s10：对齐 c180 统计卡 11px */
+  background: #e5eaef; border: none;
+  box-shadow: inset 3px 3px 7px rgba(154, 168, 184, .34), inset -3px -3px 7px rgba(255, 255, 255, .74);
+}
+.sidebar .stat-item.wide.work-stat {
+  background: linear-gradient(150deg, #eff3f6, #e4eaef);
+  border: none; border-radius: 11px; /* s10：对齐 c180 综合工时卡 11px */
+  box-shadow: inset 3px 3px 7px rgba(154, 168, 184, .28), inset -3px -3px 7px rgba(255, 255, 255, .80);
+}
+.sidebar .stat-item .k { color: #85909c; }
+.sidebar .work-month-label { color: #c26a49; font-weight: 600; }
+.sidebar .stat-shift { background: rgba(255, 255, 255, .45); border-radius: 7px; /* s11：对齐 c180 班次计数 7px */ }
+.sidebar .stat-shift i { border-radius: 2px; /* s11：对齐 c180 班次圆点 2px */ }
+.sidebar .stat-line-row { border-top-color: rgba(154, 168, 184, .38); }
+.sidebar .merged-work-body { border-top-color: rgba(154, 168, 184, .30); }
+.sidebar .triple-full-note { background: rgba(255, 246, 234, .82); border-color: rgba(226, 160, 65, .28); border-radius: 6px; /* s11：对齐 c180 提示条 6px */ }
+
+/* 浮动/固定月标准：分段控件（仅选中项颜色对照“生成轮班”主按钮深蓝渐变白字，圆角对齐 c180） */
+.sidebar .side-workhours { gap: 9px; }
+.sidebar .side-workhours .mode-switch {
+  width: 100%; padding: 4px; gap: 2px;
+  border: none; border-radius: 9px; /* s11：对齐 c180 分段轨道 9px */
+  background: #e1e7ec;
+  box-shadow: inset 3px 3px 7px rgba(154, 168, 184, .40), inset -3px -3px 7px rgba(255, 255, 255, .78);
+}
+.sidebar .side-workhours .mode-btn {
+  padding: 7px 4px; font-size: 11.5px;
+  border: none; border-radius: 6px; /* s11：对齐 c180 分段按钮 6px */ background: transparent; color: #88939f;
+}
+.sidebar .side-workhours .mode-btn:hover { color: #3a4148; }
+.sidebar .side-workhours .mode-btn.active {
+  position: relative; z-index: 1;
+  background: transparent; color: #fff; font-weight: 600;
+  box-shadow: none;
+}
+/* s13：选中蓝色块视觉外扩（上2px/左右1px），按钮与轨道外框布局尺寸不变，文字字号不变 */
+.sidebar .side-workhours .mode-btn.active::before {
+  content: ''; position: absolute; inset: -3px -3px; z-index: -1; /* s23：B 档，选中蓝块在轨道外框不变前提下再稍许放大（手机 121×35） */
+  border-radius: 7px;
+  background: linear-gradient(145deg, #3f6490, #2a4a71);
+  box-shadow: 3px 4px 9px rgba(154, 168, 184, .40), -2px -2px 6px rgba(255, 255, 255, .92), 0 0 14px rgba(43, 74, 113, .40); /* s15：四周阴影增强（A 档定版） */
+}
+.sidebar .work-hours-note { color: #98a3af; }
+/* s22：凹槽两列不再被 nowrap 标签的最小宽度撑开，所有输入框右边界与上方工时标准长条严格对齐 */
+.sidebar .workhours-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sidebar .workhours-grid .field { min-width: 0; }
+.sidebar .workhours-grid > .field > span,
+.sidebar .workhours-grid .inline-field .field > span { white-space: normal; }
+@media (min-width: 821px) {
+  /* s22：桌面端标签维持单行（列宽收至 108.5px，字号 9.3px 可用 107.6px） */
+  .sidebar .workhours-grid > .field > span { white-space: nowrap; font-size: 9.3px; }
+}
+.sidebar .workhours-grid > .field > span,
+.sidebar .workhours-grid .inline-field .field > span { color: #8a95a1; }
+.sidebar .workhours-grid input {
+  border: none; border-radius: 8px; /* s11：对齐 c180 实际计算值 8px（.field input[type=text] 覆盖 .workhours-grid input 7px） */ padding: 7px 9px;
+  background: #e4e9ee; color: #2c3136;
+  box-shadow: inset 3px 3px 6px rgba(154, 168, 184, .34), inset -3px -3px 6px rgba(255, 255, 255, .80);
+}
+.sidebar .workhours-grid input:focus {
+  outline: none; background: #e9eef2; border: none;
+  box-shadow: inset 3px 3px 6px rgba(154, 168, 184, .30), inset -3px -3px 6px rgba(255, 255, 255, .82), 0 0 0 2px rgba(43, 74, 114, .26);
+}
+
+/* 侧栏按钮：主按钮保留深蓝，不照搬橙色，圆角对齐 c180 */
+.sidebar .side-btn {
+  border: none; border-radius: 10px; /* s11：对齐 c180 侧栏按钮 10px */
+  background: linear-gradient(145deg, #f7f9fb, #e6ebef);
+  color: #3a4148; font-weight: 500;
+  box-shadow: 4px 5px 11px rgba(154, 168, 184, .28), -3px -3px 9px rgba(255, 255, 255, .86);
+}
+.sidebar .side-btn:hover {
+  border: none; background: linear-gradient(145deg, #fcfdfe, #eaeff3);
+  box-shadow: 5px 7px 14px rgba(154, 168, 184, .34), -3px -3px 9px rgba(255, 255, 255, .92);
+  transform: translateY(-1px);
+}
+.sidebar .side-btn.primary {
+  background: linear-gradient(145deg, #3f6490, #2a4a71);
+  color: #fff;
+  box-shadow: 4px 6px 13px rgba(42, 74, 113, .30), -2px -2px 7px rgba(255, 255, 255, .55);
+}
+.sidebar .side-btn.primary:hover { background: linear-gradient(145deg, #35587f, #213e61); }
+.sidebar .side-btn.ghost { color: #7d8995; }
+.sidebar .side-btn.ghost:hover { color: #3a4148; }
+
+/* 侧栏底部 */
+.sidebar .side-foot { border-top-color: rgba(255, 255, 255, .62); color: #98a3af; }
+.sidebar .side-foot .signature { color: #a0abb7; }
+.sidebar .app-version { color: #a0abb7; opacity: .9; }
+
+@media (max-width: 820px) {
+  .sidebar {
+    padding: 16px 16px 18px;
+    gap: 14px;
+    width: 300px;
+    background: linear-gradient(180deg, rgba(248,250,253,.62) 0%, rgba(240,244,250,.56) 100%);
+    border-right: none;
+    box-shadow: 12px 0 36px rgba(90, 104, 118, .22);
+  }
+  /* 手机端：各卡片透明度对齐 c180（半透明玻璃卡片，透出背后日历） */
+  .sidebar > .side-section {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .sidebar > .side-section.side-actions { gap: 10px; }
+  .sidebar .today-card {
+    background: radial-gradient(circle at calc(100% + 26px) -26px, rgba(43,74,114,.08), transparent 70%), linear-gradient(150deg, rgba(240,244,250,.74) 0%, rgba(255,255,255,.68) 100%);
+    border-color: rgba(255,255,255,.6);
+  }
+  /* s25：手机端黄历块透明度对齐老版 c180（.5），今日班次与统计卡保持 s9 A 档 */
+  .sidebar .today-almanac {
+    background: rgba(255,255,255,.5);
+    border-color: rgba(255,255,255,.62);
+  }
+  .sidebar .today-shift,
+  .sidebar .stat-item {
+    background: rgba(255,255,255,.72);
+    border-color: rgba(255,255,255,.62);
+  }
+  .sidebar .stat-item.wide.work-stat {
+    background: linear-gradient(135deg, rgba(238,243,250,.76) 0%, rgba(255,255,255,.70) 100%);
+  }
+  .sidebar .note-input { background: rgba(255,255,255,.72); }
+  /* s24：以「生成轮班」的左右间隙为基准，取消 s19 额外 12px 内收；工时标准长条与凹槽均对齐侧栏内容区，由 s22 minmax(0,1fr) 保证字号放大也不溢出 */
+  .sidebar .side-workhours .mode-switch { margin: 0; width: 100%; }
+  .sidebar .workhours-grid { padding: 0; }
+  .sidebar .workhours-grid input { max-width: 100%; }
+  .sidebar .today-daynum { font-size: 54px; }
+}
+@media (max-width: 520px) {
+  .sidebar { width: 296px; }
+  .sidebar .today-daynum { font-size: 52px; }
+}
+
+/* ============================================================
+   s16 当日日历格悬浮感稍许增强（仅柔光版；其余日历格、折痕、深灰细框与不上浮规则不变）
+   ============================================================ */
+.day-cell.today {
+  box-shadow: 0 7px 18px rgba(28, 43, 67, .30), 0 3px 8px rgba(28, 43, 67, .18);
+}
+.day-cell.today:hover {
+  box-shadow: 0 9px 22px rgba(28, 43, 67, .34), 0 4px 10px rgba(28, 43, 67, .20);
+}
+@media (max-width: 820px) {
+  .day-cell.today { box-shadow: 0 6px 15px rgba(28, 43, 67, .26), 0 3px 7px rgba(28, 43, 67, .16); }
+  .day-cell.today:hover { box-shadow: 0 8px 18px rgba(28, 43, 67, .30), 0 4px 9px rgba(28, 43, 67, .18); }
+}
+
+/* ============================================================
+   s29 弹窗「备忘提醒 · 简要事项」填写栏对齐侧边栏工时凹槽样式
+   ============================================================ */
+.note-input {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: #e4e9ee;
+  color: #2c3136;
+  box-shadow: inset 3px 3px 6px rgba(154, 168, 184, .34), inset -3px -3px 6px rgba(255, 255, 255, .80);
+}
+.note-input::placeholder { color: #8a95a1; }
+.note-input:focus {
+  outline: none;
+  border: none;
+  background: #e9eef2;
+  box-shadow: inset 3px 3px 6px rgba(154, 168, 184, .30), inset -3px -3px 6px rgba(255, 255, 255, .82), 0 0 0 2px rgba(43, 74, 114, .26);
+}
+
+/* ============================================================
+   s30 弹窗备忘提醒行左右边界与上方按钮行对齐（统一去掉各行 2px 内边距）
+   ============================================================ */
+.popover-note { padding-left: 0; padding-right: 0; }
+.popover-modes { padding-left: 0; padding-right: 0; }
+
+/* ============================================================
+   s31 「清除排班」按钮字体与文字起始位置对齐上方班次按钮
+   ============================================================ */
+.popover-item.clear {
+  justify-content: flex-start;
+  color: var(--text);
+  font-size: 12px;
+  padding: 7px 8px 7px 24px;
+  box-shadow: 0 2px 6px rgba(28, 43, 67, .13), 0 1px 2px rgba(28, 43, 67, .08);
+}
+.clear-toggle .reindex-caret { margin-left: auto; }
 </style>
   <!-- 统计脚本移到页面载入完成后再加载，避免冷启动/久置重开时抢占日历资源 -->
 </head>
@@ -1132,8 +1431,8 @@ button { cursor: pointer; }
           <small id="workHoursModeLabel"></small>
         </div>
         <div class="mode-switch" id="standardModeSwitch">
-          <button type="button" class="mode-btn active" data-mode="floating">浮动月标准</button>
           <button type="button" class="mode-btn" data-mode="fixed">固定月标准</button>
+          <button type="button" class="mode-btn active" data-mode="floating">浮动月标准</button>
         </div>
         <p class="section-note work-hours-note" id="standardModeNote"></p>
         <div class="workhours-grid">
@@ -1175,7 +1474,7 @@ button { cursor: pointer; }
         <div class="side-foot-row">
           <span>农历 · 法定节假日 · 调休</span>
           <span id="dataScopeText">本地存储</span>
-          <span class="app-version" title="页面版本">v2026.12.30c180</span>
+          <span class="app-version" title="页面版本">v2026.12.30s31</span>
         </div>
         <div class="signature">Designed and produced by Sootheray</div>
       </div>
@@ -10119,6 +10418,7 @@ button { cursor: pointer; }
   let popoverMode = 'cycle-all'; // cycle-all 全部月份 / cycle-month 当月全月 / cycle-rest 当月后续 / single 仅改本日
   let lastReindexMode = 'cycle-all'; // 触发按钮当前展示的重排范围（single 模式下保留上次选择）
   let reindexOpen = false;       // 重排下拉菜单是否展开
+  let clearOpen = false;         // s27：清除排班下拉菜单是否展开
   let toastTimer = null;
   let extending = false;
   let userInteracted = false; // 用户是否已主动滚动/操作日历；用于保护初始定位不被误判
@@ -12021,9 +12321,13 @@ button { cursor: pointer; }
     const todayIconHtml = todayWx.iconHtml;
     const todayWeatherTextHtml = todayWx.textHtml;
 
+    // s2：侧栏今日卡大号日期排版（主页面仍为 c180 原样）
     el.todayCard.innerHTML =
       '<div class="today-head">' +
-        '<div class="today-date">' + (now.getMonth() + 1) + '月' + now.getDate() + '日 <small>周' + week + '</small></div>' +
+        '<div class="today-date">' +
+          '<span class="today-daynum">' + now.getDate() + '</span>' +
+          '<span class="today-dateinfo"><b>周' + week + '</b><small>' + now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月</small></span>' +
+        '</div>' +
         todayIconHtml +
       '</div>' +
       '<div class="today-subrow">' +
@@ -12075,6 +12379,7 @@ button { cursor: pointer; }
   function openPopover(x, y, dateStr) {
     popoverDate = dateStr;
     reindexOpen = false;
+    clearOpen = false;
     const date = parseISO(dateStr);
     const note = state.notes[dateStr] || '';
     const info = dayInfo(date);
@@ -12111,7 +12416,14 @@ button { cursor: pointer; }
       SHIFTS.map(function (s) {
         return '<button class="popover-item" data-shift="' + s.key + '"><span class="dot" style="background:' + state.colors[s.key] + '"></span>' + s.name + '</button>';
       }).join('') +
-      '<button class="popover-item clear" data-shift="clear">清除排班</button>' +
+      '<div class="clear-wrap">' +
+      '<button class="popover-item clear clear-toggle" data-clear-toggle aria-expanded="' + (clearOpen ? 'true' : 'false') + '">清除排班<span class="reindex-caret" aria-hidden="true">▴</span></button>' +
+      '<div class="reindex-menu clear-menu" data-clear-menu' + (clearOpen ? '' : ' hidden') + '>' +
+      '<button class="reindex-option clear-option" data-clear-scope="day">清除当日排班<span>仅所选日期</span></button>' +
+      '<button class="reindex-option clear-option" data-clear-scope="month">清除全月排班<span>所选日期所在整月</span></button>' +
+      '<button class="reindex-option clear-option" data-clear-scope="all">清除全部排班<span>所有月份</span></button>' +
+      '</div>' +
+      '</div>' +
       '</div>' +
       '<div class="popover-note">' +
       '<div class="popover-note-label">备忘提醒 · 简要事项</div>' +
@@ -12467,18 +12779,45 @@ button { cursor: pointer; }
       }
       const insideToggle = e.target.closest('[data-reindex-toggle]');
       const insideMenu = e.target.closest('[data-reindex-menu]');
-      // 下拉展开时点击菜单/触发器之外：先收起菜单，再继续处理本次点击
-      if (reindexOpen && !insideToggle && !insideMenu) {
+      const insideClearToggle = e.target.closest('[data-clear-toggle]');
+      const insideClearMenu = e.target.closest('[data-clear-menu]');
+      const closeMenus = function () {
         reindexOpen = false;
+        clearOpen = false;
         const m = el.popover.querySelector('[data-reindex-menu]');
         if (m) m.hidden = true;
         const t = el.popover.querySelector('[data-reindex-toggle]');
         if (t) t.setAttribute('aria-expanded', 'false');
+        const cm = el.popover.querySelector('[data-clear-menu]');
+        if (cm) cm.hidden = true;
+        const ct = el.popover.querySelector('[data-clear-toggle]');
+        if (ct) ct.setAttribute('aria-expanded', 'false');
+      };
+      // 下拉展开时点击菜单/触发器之外：先收起菜单，再继续处理本次点击
+      if ((reindexOpen && !insideToggle && !insideMenu) || (clearOpen && !insideClearToggle && !insideClearMenu)) {
+        closeMenus();
+      }
+      if (insideClearToggle) {
+        clearOpen = !clearOpen;
+        reindexOpen = false;
+        const cm = el.popover.querySelector('[data-clear-menu]');
+        if (cm) cm.hidden = !clearOpen;
+        insideClearToggle.setAttribute('aria-expanded', clearOpen ? 'true' : 'false');
+        const rm = el.popover.querySelector('[data-reindex-menu]');
+        if (rm) rm.hidden = true;
+        const rt = el.popover.querySelector('[data-reindex-toggle]');
+        if (rt) rt.setAttribute('aria-expanded', 'false');
+        return;
       }
       if (insideToggle) {
         reindexOpen = !reindexOpen;
+        clearOpen = false;
         const menu = el.popover.querySelector('[data-reindex-menu]');
         if (menu) menu.hidden = !reindexOpen;
+        const cm = el.popover.querySelector('[data-clear-menu]');
+        if (cm) cm.hidden = true;
+        const ct = el.popover.querySelector('[data-clear-toggle]');
+        if (ct) ct.setAttribute('aria-expanded', 'false');
         insideToggle.setAttribute('aria-expanded', reindexOpen ? 'true' : 'false');
         return;
       }
@@ -12488,8 +12827,13 @@ button { cursor: pointer; }
         popoverMode = m;
         if (m !== 'single') lastReindexMode = m;
         reindexOpen = false;
+        clearOpen = false;
         const menu = el.popover.querySelector('[data-reindex-menu]');
         if (menu) menu.hidden = true;
+        const cm = el.popover.querySelector('[data-clear-menu]');
+        if (cm) cm.hidden = true;
+        const ct = el.popover.querySelector('[data-clear-toggle]');
+        if (ct) ct.setAttribute('aria-expanded', 'false');
         const toggle = el.popover.querySelector('[data-reindex-toggle]');
         if (toggle) {
           toggle.setAttribute('aria-expanded', 'false');
@@ -12502,6 +12846,38 @@ button { cursor: pointer; }
         $$('.reindex-option').forEach(function (b) { b.classList.toggle('selected', b.dataset.mode === lastReindexMode); });
         const hint = el.popover.querySelector('.popover-hint');
         if (hint) hint.textContent = cycleHint();
+        return;
+      }
+      // s27：清除排班三档范围
+      const clearBtn = e.target.closest('[data-clear-scope]');
+      if (clearBtn && popoverDate) {
+        const scope = clearBtn.dataset.clearScope;
+        if (scope === 'day') {
+          setShift(popoverDate, null);
+          toast('已清除当日排班');
+        } else if (scope === 'month') {
+          const prefix = popoverDate.slice(0, 7) + '-';
+          let n = 0;
+          Object.keys(state.shifts).forEach(function (k) {
+            if (k.indexOf(prefix) === 0) { delete state.shifts[k]; n++; }
+          });
+          state.longdayForce = state.longdayForce || {};
+          Object.keys(state.longdayForce).forEach(function (k) {
+            if (k.indexOf(prefix) === 0) delete state.longdayForce[k];
+          });
+          saveState();
+          syncFocusToDate(popoverDate);
+          refreshAfterShiftChange();
+          const d = parseISO(popoverDate);
+          toast('已清除 ' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月排班（' + n + ' 天）');
+        } else if (scope === 'all') {
+          state.shifts = {};
+          state.longdayForce = {};
+          saveState();
+          refreshAfterShiftChange();
+          toast('已清除全部排班');
+        }
+        hidePopover();
         return;
       }
       const item = e.target.closest('[data-shift]');
